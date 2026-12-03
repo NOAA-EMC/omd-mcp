@@ -1,11 +1,12 @@
 # OMD Library Docs MCP Server
 
 A local, read-only documentation retrieval server for GitHub Copilot Agent
-mode and Claude Code. **omd** indexes eighteen collections by default, with two
+mode and Claude Code. **omd** indexes nineteen collections by default, with two
 optional PyTorch collections — ESMF/NUOPC,
 Kokkos, Kokkos Kernels, NWS-HPC production standards, JEDI, CCPP, CCPP-SCM,
 grib2io, Dask, dask-jobqueue, ecFlow, UFS Weather
-Model, MOM6, CICE, FV3, MPAS, uwtools and FMS — and retrieves complete
+Model, MOM6, CICE, FV3, MPAS, uwtools, FMS and the NOAA RDHPCS user
+documentation — and retrieves complete
 manual sections, Fortran routines and C++ examples with release provenance
 and citations. It separates API requirements, examples, framework
 implementation, and your application code.
@@ -17,7 +18,7 @@ changes. This replaces the earlier general PDF/Ollama server.
 ## Collections
 
 ESMF, Kokkos, standards, JEDI, CCPP, Dask, dask-jobqueue, ecFlow, UFS, CICE,
-FV3 and MPAS source snapshots are bundled in the
+FV3, MPAS and RDHPCS source snapshots are bundled in the
 repository. PyTorch and PyTorch Forecasting are optional collections; enable
 them explicitly during the Docker build to fetch their versioned HTML docs.
 The MOM6, uwtools and FMS sites are crawled from
@@ -45,6 +46,7 @@ committed inputs.
 | `cice` | CICE documentation source at release tag `CICE6.6.3` (commit `c734c12bfb19`); BSD-3-Clause `LICENSE.pdf` retained beside the corpus | `6.6.3` | bundled |
 | `fv3` | FV3 LaTeX technical guide (`fv3_technical_2021.tex`) at release tag `FV3-202604-public` (commit `6f658bd00ffa`), plus example Fortran/README files; Jupyter notebooks are not indexed | `202604` | bundled |
 | `mpas` | MPAS-Dev/MPAS-Documents (the authoritative MPAS documentation repository) master commit `69b46ed16748` — user's guides, developer's guide and design documents in LaTeX; no upstream license file, attribution recorded | `snapshot-69b46ed16748` | bundled |
+| `rdhpcs` | NOAA RDHPCS user documentation (Hera, Jet, Gaea, Ursa, PPAN, Slurm, accounts, data transfer, software) — Sphinx source from `NOAA-RDHPCS/noaa-rdhpcs.github.io` main commit `833f834a7afb`, the source of `https://docs.rdhpcs.noaa.gov/`; no release tags (rolling snapshot, not release-certified); CC0-1.0 license retained. System details change often: verify against the live site | `snapshot-833f834a7afb` | bundled |
 | `grib2io` | NOAA-MDL grib2io documentation source at release tag `v2.8.1`; acquisition records the resolved commit and retains its MIT license | `2.8.1` | fetched during build |
 | `uwtools` | Complete Unified Workflow Tools HTML docs crawled from `https://uwtools.readthedocs.io/en/main/` (the authoritative site; includes the Sphinx autodoc API reference that exists only rendered; the site declares release 2.22.0 and was built from main commit `8c902887ed04`) | `snapshot-main` | generated during build |
 | `fms` | Complete FMS Doxygen HTML docs crawled from `https://noaa-gfdl.github.io/FMS/` (the authoritative site, rebuilt by NOAA-GFDL/FMS on each published release; observed built from release tag `2026.03`, commit `6534c3e4c6e4`) | `2026.03` | generated during build |
@@ -84,7 +86,8 @@ carries Apache-2.0 `LICENSE` and `NOTICE`, CICE carries BSD-3 `LICENSE.pdf` and
 the UFS Users Guide carries the repository's mixed-component `LICENSE.md` —
 each retained beside its corpus directory. uwtools and FMS carry Apache-2.0
 `LICENSE` files, likewise retained. grib2io's MIT `LICENSE` is retained
-beside its fetched documentation.
+beside its fetched documentation. The RDHPCS documentation repository carries a
+CC0-1.0 `LICENSE`, retained beside `corpus/rdhpcs`.
 `MPAS-Dev/MPAS-Documents` ships no license file; its attribution is recorded in
 the catalog `version_basis`.
 
@@ -460,7 +463,7 @@ uv run src/ingest.py
 ```
 
 Weather and workflow docs — Dask, dask-jobqueue, ecFlow, UFS Weather Model,
-CICE, FV3 and MPAS git snapshots, plus the MOM6, uwtools and FMS site crawls
+CICE, FV3, MPAS and RDHPCS git snapshots, plus the MOM6, uwtools and FMS site crawls
 (requires Git and internet):
 
 ```sh
@@ -575,6 +578,7 @@ source and index may contain confidential code; keep them protected accordingly.
 - [NUOPC application prototypes](https://github.com/esmf-org/nuopc-app-prototypes/tree/patch/8.9.1)
 - [uwtools documentation](https://uwtools.readthedocs.io/en/main/) — [source](https://github.com/ufs-community/uwtools)
 - [FMS documentation](https://noaa-gfdl.github.io/FMS/) — [source](https://github.com/NOAA-GFDL/FMS)
+- [RDHPCS documentation](https://docs.rdhpcs.noaa.gov/) — [source](https://github.com/NOAA-RDHPCS/noaa-rdhpcs.github.io)
 
 ## DISCLAIMER
 

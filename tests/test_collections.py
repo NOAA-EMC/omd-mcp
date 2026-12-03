@@ -37,14 +37,14 @@ class CollectionTests(unittest.TestCase):
         (self.root/'api.rst').write_text(RST)
         (self.root/'gemm.cpp').write_text('void example() { KokkosBlas::gemm("N", "N"); }\n')
         entries=[]
-        for library,version in [('kokkos','snapshot-test'),('kokkos-kernels','5.2.2'),('esmf','8.9.1'),('nws-hpc-standards','11.0.0'),('jedi','snapshot-test'),('ccpp','snapshot-test'),('ccpp-scm','snapshot-test'),('pytorch','2.14'),('pytorch-forecasting','1.0.0'),('dask','2026.8.0'),('dask-jobqueue','0.9.0'),('ecflow','5.19.0'),('ufs-weather-model','P8b'),('mom6','snapshot-main'),('cice','6.6.3'),('fv3','202604'),('mpas','snapshot-test'),('uwtools','snapshot-main'),('fms','2026.03')]:
+        for library,version in [('kokkos','snapshot-test'),('kokkos-kernels','5.2.2'),('esmf','8.9.1'),('nws-hpc-standards','11.0.0'),('jedi','snapshot-test'),('ccpp','snapshot-test'),('ccpp-scm','snapshot-test'),('pytorch','2.14'),('pytorch-forecasting','1.0.0'),('dask','2026.8.0'),('dask-jobqueue','0.9.0'),('ecflow','5.19.0'),('ufs-weather-model','P8b'),('mom6','snapshot-main'),('cice','6.6.3'),('fv3','202604'),('mpas','snapshot-test'),('uwtools','snapshot-main'),('fms','2026.03'),('rdhpcs','snapshot-test')]:
             entries.append({'name':'same-name','path':'api.rst','library':library,'version':version,'kind':'documentation'})
         entries.append({'name':'includes','path':'gemm.cpp','library':'kokkos-kernels','version':'5.2.2','kind':'example'})
         self.manifest=self.root/'corpus.json';self.manifest.write_text(json.dumps({'sources':entries}))
         self.db=self.root/'index.sqlite3';build(self.manifest,self.db);self.store=Knowledge(self.db)
     def tearDown(self):self.temp.cleanup()
     def test_library_isolation(self):
-        for library in ('esmf','kokkos','kokkos-kernels','nws-hpc-standards','jedi','ccpp','ccpp-scm','pytorch','pytorch-forecasting','dask','dask-jobqueue','ecflow','ufs-weather-model','mom6','cice','fv3','mpas','uwtools','fms'):
+        for library in ('esmf','kokkos','kokkos-kernels','nws-hpc-standards','jedi','ccpp','ccpp-scm','pytorch','pytorch-forecasting','dask','dask-jobqueue','ecflow','ufs-weather-model','mom6','cice','fv3','mpas','uwtools','fms','rdhpcs'):
             hits=self.store.search('KokkosBlas::gemm','documentation',library=library)
             self.assertTrue(hits);self.assertTrue(all(hit['library']==library for hit in hits))
     def test_rst_section_code_and_include(self):
@@ -65,6 +65,19 @@ class CollectionTests(unittest.TestCase):
         units=markup_sections(text,'api.md','','.md')
         self.assertEqual([u['title'] for u in units],['API','Arguments'])
         self.assertIn('# not-a-heading',units[0]['text'])
+    def test_rst_under_markdown_extension_is_split_into_sections(self):
+        # Upstream sometimes ships reStructuredText as `.md` (RDHPCS "Using GCP.md").
+        text='Using GCP\n=========\n\nCopy data.\n\nSmartsites\n----------\n\nPrefix a site.\n\nTransfers\n---------\n\n.. code-block:: bash\n\n   gcp -v a b\n'
+        units=markup_sections(text,'Using GCP.md','','.md')
+        self.assertEqual([u['title'] for u in units],['Using GCP','Smartsites','Transfers'])
+        self.assertEqual(units[1]['parent'],units[0]['id'])
+        self.assertIn('gcp -v a b',units[2]['text'])
+    def test_markdown_without_headings_stays_one_unit(self):
+        units=markup_sections('Just a short note.\nNo headings here.\n','README.md','','.md')
+        self.assertEqual(len(units),1);self.assertTrue(units[0]['title'].startswith('Full source file'))
+    def test_atx_headings_win_over_underlines_in_markdown(self):
+        text='# Real\n\nbody\n\nNot a heading\n------------\n\nmore\n'
+        self.assertEqual([u['title'] for u in markup_sections(text,'a.md','','.md')],['Real'])
 
 ROOT=Path(__file__).resolve().parents[1]
 @unittest.skipUnless((ROOT/'kokkos-lock.json').exists(),'Kokkos corpus not imported')
